@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Your Appointment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .icon {
+            width: 80px;
+            height: 80px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+            color: white;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .details {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .detail-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .detail-icon {
+            width: 40px;
+            font-size: 20px;
+            margin-right: 15px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+        
+        .detail-value {
+            color: #666;
+            font-size: 15px;
+        }
+        
+        .reschedule-note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #856404;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-confirm {
+            background: #4CAF50;
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-confirm:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-decline {
+            background: #f44336;
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-decline:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .success {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .success-icon {
+            font-size: 80px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="loadingCard">
+        <div class="loading">
+            <p>Loading your appointment details...</p>
+        </div>
+    </div>
+    
+    <div class="card hidden" id="confirmationCard">
+        <div class="header">
+            <div class="icon">✓</div>
+            <h1>Confirm Your Appointment</h1>
+            <p class="subtitle">Please review your appointment details below</p>
+        </div>
+        
+        <div class="details">
+            <div class="detail-row">
+                <div class="detail-icon">👤</div>
+                <div>
+                    <div class="detail-label">Patient Name</div>
+                    <div class="detail-value" id="patientName"></div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">📅</div>
+                <div>
+                    <div class="detail-label">Appointment Date</div>
+                    <div class="detail-value" id="appointmentDate"></div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">🕐</div>
+                <div>
+                    <div class="detail-label">Time</div>
+                    <div class="detail-value" id="appointmentTime"></div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">👨‍⚕️</div>
+                <div>
+                    <div class="detail-label">Doctor</div>
+                    <div class="detail-value" id="doctorName"></div>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <div class="detail-icon">🏥</div>
+                <div>
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value" id="department"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="reschedule-note hidden" id="rescheduleNote">
+            <strong>🔄 Rescheduled:</strong> <span id="rescheduleReason"></span>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn btn-confirm" onclick="confirmAppointment()">
+                <span>✓</span> CONFIRM
+            </button>
+            <button class="btn btn-decline" onclick="declineAppointment()">
+                <span>✕</span> DECLINE
+            </button>
+        </div>
+        
+        <div class="footer">
+            <p>Need to change your appointment? Contact us 24 hours before.</p>
+        </div>
+    </div>
+    
+    <div class="card hidden" id="successCard">
+        <div class="success">
+            <div class="success-icon">✓</div>
+            <h1 id="successMessage">Appointment Confirmed!</h1>
+            <p class="subtitle" id="successSubmessage">We've sent you a confirmation SMS.</p>
+        </div>
+    </div>
+    
+    <script>
+        let confirmationId = '';
+        let appointmentData = null;
+        
+        // Get confirmation ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        confirmationId = urlParams.get('id') || window.location.pathname.split('/').pop();
+        
+        // Fetch appointment data
+        async function loadAppointment() {
+            try {
+                const response = await fetch(`https://n8n.yourdomain.com/get-appointment/${confirmationId}`);
+                appointmentData = await response.json();
+                
+                if (appointmentData.success) {
+                    displayAppointment(appointmentData.data);
+                } else {
+                    showError('Invalid or expired confirmation link');
+                }
+            } catch (error) {
+                showError('Failed to load appointment details');
+            }
+        }
+        
+        function displayAppointment(data) {
+            document.getElementById('loadingCard').classList.add('hidden');
+            document.getElementById('confirmationCard').classList.remove('hidden');
+            
+            document.getElementById('patientName').textContent = data.full_name;
+            document.getElementById('appointmentDate').textContent = data.appointment_date;
+            document.getElementById('appointmentTime').textContent = data.appointment_time;
+            document.getElementById('doctorName').textContent = data.doctor_name;
+            document.getElementById('department').textContent = data.department;
+            
+            if (data.is_rescheduled) {
+                document.getElementById('rescheduleNote').classList.remove('hidden');
+                document.getElementById('rescheduleReason').textContent = 
+                    `Moved from ${data.original_appointment_date} (${data.original_day_name}) to ${data.appointment_date}`;
+            }
+        }
+        
+        function showError(message) {
+            document.getElementById('loadingCard').classList.add('hidden');
+            document.getElementById('confirmationCard').classList.add('hidden');
+            
+            document.getElementById('successCard').classList.remove('hidden');
+            document.querySelector('.success-icon').textContent = '✕';
+            document.getElementById('successMessage').textContent = 'Error';
+            document.getElementById('successSubmessage').textContent = message;
+        }
+        
+        async function confirmAppointment() {
+            try {
+                const response = await fetch('https://n8n.yourdomain.com/confirm-appointment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        confirmationId: confirmationId,
+                        status: 'Confirmed'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('confirmationCard').classList.add('hidden');
+                    document.getElementById('successCard').classList.remove('hidden');
+                    document.getElementById('successMessage').textContent = '✅ Appointment Confirmed!';
+                    document.getElementById('successSubmessage').textContent = 'We\'ve sent you a confirmation SMS.';
+                } else {
+                    showError(result.message || 'Failed to confirm appointment');
+                }
+            } catch (error) {
+                showError('Failed to confirm appointment');
+            }
+        }
+        
+        async function declineAppointment() {
+            try {
+                const response = await fetch('https://n8n.yourdomain.com/confirm-appointment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        confirmationId: confirmationId,
+                        status: 'Declined'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('confirmationCard').classList.add('hidden');
+                    document.getElementById('successCard').classList.remove('hidden');
+                    document.querySelector('.success-icon').textContent = '✕';
+                    document.getElementById('successMessage').textContent = 'Appointment Declined';
+                    document.getElementById('successSubmessage').textContent = 'Your appointment has been cancelled. We hope to see you again!';
+                } else {
+                    showError(result.message || 'Failed to decline appointment');
+                }
+            } catch (error) {
+                showError('Failed to decline appointment');
+            }
+        }
+        
+        // Load appointment on page load
+        loadAppointment();
+    </script>
+</body>
+</html>
